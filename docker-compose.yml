@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-catalogue}
+      POSTGRES_USER: ${POSTGRES_USER:-catalogue_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env before running docker compose}
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-catalogue_app} -d ${POSTGRES_DB:-catalogue}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      CATALOGUE_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-catalogue}
+      CATALOGUE_DB_DRIVER: org.postgresql.Driver
+      CATALOGUE_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+      CATALOGUE_DB_USERNAME: ${POSTGRES_USER:-catalogue_app}
+      CATALOGUE_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env before running docker compose}
+      CATALOGUE_DDL_AUTO: update
+      CATALOGUE_SEED_ENABLED: ${CATALOGUE_SEED_ENABLED:-true}
+      CATALOGUE_SEED_RUN_ON_STARTUP: ${CATALOGUE_SEED_RUN_ON_STARTUP:-true}
+      CATALOGUE_SEED_RECORD_COUNT: ${CATALOGUE_SEED_RECORD_COUNT:-15000}
+      CATALOGUE_SEED_BATCH_SIZE: ${CATALOGUE_SEED_BATCH_SIZE:-100}
+
+volumes:
+  postgres_data:

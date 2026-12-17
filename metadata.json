@@ -1,0 +1,6 @@
+{
+  "name": "Product Catalogue JPA Engine",
+  "description": "Production-ready Java 21 Spring Boot + Spring Data JPA + Hibernate e-commerce product catalogue with 15,000-record benchmarks, custom JPQL queries, and strict security controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

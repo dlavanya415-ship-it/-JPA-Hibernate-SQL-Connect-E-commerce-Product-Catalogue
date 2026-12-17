@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:catalogue_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+
+catalogue:
+  seed:
+    enabled: true
+    run-on-startup: false
+    record-count: 15000
+    batch-size: 100
+  pagination:
+    default-page-size: 20
+    max-page-size: 100
+  security:
+    fail-on-insecure-config: true

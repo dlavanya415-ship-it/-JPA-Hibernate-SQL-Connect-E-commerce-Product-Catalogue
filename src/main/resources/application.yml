@@ -1,0 +1,61 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+spring:
+  application:
+    name: product-catalogue-jpa
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${CATALOGUE_DB_URL:jdbc:h2:mem:catalogue;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DEFAULT_NULL_ORDERING=HIGH}
+    driver-class-name: ${CATALOGUE_DB_DRIVER:org.h2.Driver}
+    username: ${CATALOGUE_DB_USERNAME:sa}
+    password: ${CATALOGUE_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${CATALOGUE_DB_POOL_MAX:10}
+      minimum-idle: ${CATALOGUE_DB_POOL_MIN:2}
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: ${CATALOGUE_DDL_AUTO:create-drop}
+    properties:
+      hibernate:
+        dialect: ${CATALOGUE_HIBERNATE_DIALECT:org.hibernate.dialect.H2Dialect}
+        jdbc:
+          batch_size: ${CATALOGUE_SEED_BATCH_SIZE:100}
+          fetch_size: 100
+        order_inserts: true
+        order_updates: true
+        query:
+          fail_on_pagination_over_collection_fetch: true
+          in_clause_parameter_padding: true
+        format_sql: false
+
+catalogue:
+  seed:
+    enabled: ${CATALOGUE_SEED_ENABLED:true}
+    run-on-startup: ${CATALOGUE_SEED_RUN_ON_STARTUP:true}
+    record-count: ${CATALOGUE_SEED_RECORD_COUNT:15000}
+    batch-size: ${CATALOGUE_SEED_BATCH_SIZE:100}
+  pagination:
+    default-page-size: ${CATALOGUE_DEFAULT_PAGE_SIZE:20}
+    max-page-size: ${CATALOGUE_MAX_PAGE_SIZE:100}
+  security:
+    fail-on-insecure-config: ${CATALOGUE_SECURITY_FAIL_ON_INSECURE_CONFIG:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
